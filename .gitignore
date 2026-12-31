@@ -1,0 +1,7 @@
+# Local build inputs/outputs (the original third-party executable is not redistributed)
+src/CatCursor.original.exe
+src/build/
+__pycache__/
+*.pyc
+*.pyo
+.venv/
