@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """CatCursor Portable v6 builder: refresh-rate patch, custom dot with independent fill diameter
 and border thickness, 16x16 subpixel supersampling, an embedded color/shape settings dialog,
-and a resident click-squash animation helper. Builds the v1.1.4-portable release.
+and a resident click-squash animation helper. Builds the v1.1.5-portable release.
 Requires catcursor_build.py, the original executable, and CatCursorDotSettings.exe next to this
 script (or CATCURSOR_ORIGINAL / CATCURSOR_HELPER). The helper executable is LZNT1-compressed
 here and decompressed by the launcher in memory at run time when the custom dot is applied.

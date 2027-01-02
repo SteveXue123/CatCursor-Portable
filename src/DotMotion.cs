@@ -24,6 +24,7 @@ namespace CatCursor
         [DllImport("user32.dll")] internal static extern IntPtr GetDC(IntPtr hwnd);
         [DllImport("user32.dll")] internal static extern int ReleaseDC(IntPtr hwnd, IntPtr hdc);
         [DllImport("user32.dll", SetLastError = true)] internal static extern IntPtr CreateIconIndirect(ref ICONINFO ii);
+        [DllImport("user32.dll", SetLastError = true)] internal static extern IntPtr CreateCursor(IntPtr hInst, int xHotSpot, int yHotSpot, int nWidth, int nHeight, [In] byte[] pvANDPlane, [In] byte[] pvXORPlane);
         [DllImport("user32.dll")] internal static extern bool DestroyIcon(IntPtr h);
         [DllImport("user32.dll")] internal static extern bool SetSystemCursor(IntPtr hcur, uint id);
         [DllImport("user32.dll", SetLastError = true)] internal static extern IntPtr CopyIcon(IntPtr h);
@@ -51,18 +52,12 @@ namespace CatCursor
             {
                 if (blank == IntPtr.Zero)
                 {
-                    IntPtr screen = MotionNative.GetDC(IntPtr.Zero);
-                    MotionNative.BITMAPINFOHEADER bi = new MotionNative.BITMAPINFOHEADER();
-                    bi.biSize = 40; bi.biWidth = 32; bi.biHeight = -32; bi.biPlanes = 1; bi.biBitCount = 32; bi.biSizeImage = 4096;
-                    IntPtr bits;
-                    IntPtr color = MotionNative.CreateDIBSection(screen, ref bi, 0, out bits, IntPtr.Zero, 0);
-                    if (bits != IntPtr.Zero) Marshal.Copy(new byte[4096], 0, bits, 4096);
-                    IntPtr mask = MotionNative.CreateBitmap(32, 32, 1, 1, new byte[128]);
-                    MotionNative.ICONINFO ii = new MotionNative.ICONINFO();
-                    ii.fIcon = false; ii.xHotspot = 16; ii.yHotspot = 16; ii.hbmMask = mask; ii.hbmColor = color;
-                    blank = MotionNative.CreateIconIndirect(ref ii);
-                    MotionNative.DeleteObject(mask); MotionNative.DeleteObject(color);
-                    MotionNative.ReleaseDC(IntPtr.Zero, screen);
+                    // A monochrome cursor with AND mask all ones and XOR mask all zeros leaves every
+                    // screen pixel unchanged. The previous transparent-colour DIB used a zero AND mask,
+                    // which some display paths render as an opaque black 32x32 square.
+                    byte[] andMask = new byte[128];
+                    for (int j = 0; j < andMask.Length; j++) andMask[j] = 0xFF;
+                    blank = MotionNative.CreateCursor(IntPtr.Zero, 16, 16, 32, 32, andMask, new byte[128]);
                 }
                 if (blank == IntPtr.Zero) return false;
                 for (int i = 0; i < Ids.Length; i++)
