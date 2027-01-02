@@ -115,6 +115,7 @@ namespace CatCursor
         [STAThread]
         private static int Main(string[] args)
         {
+            if (args.Length >= 1 && args[0] == "--animate") return DotMotion.Run();
             if (args.Length >= 2)
             {
                 int fill, border, fillDiameter, borderWidth;
