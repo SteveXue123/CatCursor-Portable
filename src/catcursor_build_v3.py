@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """CatCursor Portable v3 builder: refresh-rate patch, variable-size custom dot cursor,
 centered anti-aliased rendering, and an embedded color/size settings dialog.
-Builds the v1.1.0-portable release. Requires catcursor_build.py, the original executable,
+Builds the v1.1.1-portable release. Requires catcursor_build.py, the original executable,
 and CatCursorDotSettings.exe next to this script (or CATCURSOR_ORIGINAL / CATCURSOR_HELPER).
 """
 import os, sys, struct, re, hashlib
