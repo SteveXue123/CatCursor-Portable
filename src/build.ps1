@@ -13,5 +13,5 @@ if (-not (Test-Path -LiteralPath $Original -PathType Leaf)) {
 if (-not (Test-Path -LiteralPath $Helper -PathType Leaf)) { throw "Color dialog helper not found: $Helper" }
 $env:CATCURSOR_ORIGINAL = (Resolve-Path -LiteralPath $Original).Path
 $env:CATCURSOR_HELPER = (Resolve-Path -LiteralPath $Helper).Path
-& python (Join-Path $PSScriptRoot "catcursor_build_v4.py") $Output
+& python (Join-Path $PSScriptRoot "catcursor_build_v5.py") $Output
 if ($LASTEXITCODE -ne 0) { throw "Build failed with exit code $LASTEXITCODE" }
