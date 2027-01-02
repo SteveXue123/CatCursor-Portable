@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """CatCursor Portable v6 builder: refresh-rate patch, custom dot with independent fill diameter
 and border thickness, 16x16 subpixel supersampling, an embedded color/shape settings dialog,
-and a resident click-squash animation helper. Builds the v1.1.5-portable release.
+and a resident click-squash animation helper. Builds the v1.1.6-portable release.
 Requires catcursor_build.py, the original executable, and CatCursorDotSettings.exe next to this
 script (or CATCURSOR_ORIGINAL / CATCURSOR_HELPER). The helper executable is LZNT1-compressed
 here and decompressed by the launcher in memory at run time when the custom dot is applied.
@@ -512,13 +512,21 @@ apply_done:
 """
 
 ASM_OPEN_SETTINGS=r"""
-open_dot_motion_cmd:
-    mov dword ptr [rip + @g_open_as_motion@], 1
-    jmp open_settings_impl
 open_dot_settings_cmd:
     mov dword ptr [rip + @g_open_as_motion@], 0
     call open_settings_impl
     jmp 0x140051077
+open_dot_motion_cmd:
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    mov dword ptr [rip + @g_open_as_motion@], 1
+    jmp open_settings_impl
 open_settings_impl:
     sub rsp, 0x5a8
     xorps xmm0, xmm0
@@ -831,6 +839,7 @@ def build_v6(out):
     blob[TABLE_OFF:TABLE_OFF+144]=table
     print("  new section data used %#x bytes; table at +%#x" % (dpos-DATA_OFF,TABLE_OFF))
     code_end=0
+    enc_map={}
     def add_code(text,align=16):
         nonlocal code_end
         pad_start=code_end
@@ -840,10 +849,15 @@ def build_v6(out):
         enc=assemble_new(text,addr,tokens)
         assert voff+len(enc)<=DATA_OFF,"new code overlap data: %d bytes at %#x" % (len(enc),voff)
         blob[voff:voff+len(enc)]=enc
+        enc_map[addr]=bytes(enc)
         code_end=voff+len(enc)
         return addr,len(enc)
     open_addr,open_len=add_code(ASM_OPEN_SETTINGS.replace("HELPER_RAW_SIZE_HEX","0x%x" % len(helper_bytes)).replace("HELPER_PACKED_SIZE_HEX","0x%x" % len(helper_packed)),16)
-    struct.pack_into("<Q",blob,open_motion_ptr-NEW_VA,open_addr-IB)
+    open_enc=enc_map[open_addr]
+    motion_marker=b"\x90"*8
+    assert open_enc.count(motion_marker)==1, "motion entry marker missing or duplicated"
+    motion_addr=open_addr+open_enc.index(motion_marker)
+    struct.pack_into("<Q",blob,open_motion_ptr-NEW_VA,motion_addr-IB)
     entry_addr,entry_len=add_code(ASM_CUSTOM,16)
     menu_addr,menu_len=add_code(ASM_CURSOR_MENU,16)
     apply_addr,apply_len=add_code(ASM_APPLY_DOT,16)
